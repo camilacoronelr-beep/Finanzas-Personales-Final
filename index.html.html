@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BilleteMX — Tu Asesor de Finanzas Personales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #B8963E;
+    --verde-oscuro: #9A7A2E;
+    --negro: #F4EFE6;
+    --gris-oscuro: #EAE4D8;
+    --gris-medio: #E2DACE;
+    --gris-linea: #CEC6B4;
+    --texto: #1A1612;
+    --texto-tenue: #7A6E5F;
+    --amarillo: #B8963E;
+    --rojo: #8B3A2A;
+    --azul: #1B3A6B;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--negro);
+    color: var(--texto);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--negro); }
+  ::-webkit-scrollbar-thumb { background: var(--azul); border-radius: 2px; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(244,239,230,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gris-linea);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    color: var(--azul); letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--texto); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul a {
+    color: var(--texto-tenue); text-decoration: none;
+    font-size: 0.82rem; font-weight: 500; letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--azul); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    padding: 8rem 3rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(27,58,107,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(184,150,62,0.12);
+    border: 1px solid rgba(184,150,62,0.35);
+    color: var(--verde);
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    max-width: 750px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 em { color: var(--azul); font-style: normal; }
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--texto-tenue);
+    max-width: 520px;
+    line-height: 1.6;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.85rem 1.8rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 0.9rem;
+    text-decoration: none; cursor: pointer;
+    border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--azul); color: #F4EFE6; }
+  .btn-primary:hover { background: #0F2347; transform: translateY(-2px); }
+  .btn-outline { background: transparent; color: var(--texto); border: 1px solid var(--gris-linea); }
+  .btn-outline:hover { border-color: var(--azul); color: var(--azul); }
+
+  .hero-stats {
+    margin-top: 5rem;
+    display: flex; gap: 3rem; flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+  .stat-item { border-left: 2px solid var(--azul); padding-left: 1rem; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800; color: var(--azul);
+  }
+  .stat-label { font-size: 0.78rem; color: var(--texto-tenue); }
+
+  /* ── SCROLLING TICKER ── */
+  .ticker {
+    overflow: hidden; border-top: 1px solid var(--gris-linea);
+    border-bottom: 1px solid var(--gris-linea);
+    padding: 0.9rem 0; background: var(--gris-oscuro);
+  }
+  .ticker-inner {
+    display: flex; gap: 3rem;
+    animation: ticker 30s linear infinite;
+    width: max-content;
+  }
+  .ticker-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.8rem; font-weight: 500; color: var(--texto-tenue);
+    white-space: nowrap; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .ticker-item .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--oro, #B8963E); flex-shrink: 0; }
+
+  /* ── INTRO SECTION ── */
+  .section { padding: 6rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--azul);
+    display: flex; align-items: center; gap: 0.7rem;
+    margin-bottom: 1rem;
+  }
+  .section-label::before {
+    content: ''; display: block; width: 24px; height: 1px; background: var(--azul);
+  }
+  .section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  /* ── PERFIL CLIENTE ── */
+  .cliente-card {
+    background: var(--gris-medio);
+    border: 1px solid var(--gris-linea);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-top: 3rem;
+    display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: start;
+  }
+  .cliente-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--azul), var(--verde));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; flex-shrink: 0;
+  }
+  .cliente-nombre {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem; font-weight: 700;
+  }
+  .cliente-chips {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.7rem;
+  }
+  .chip {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem; font-weight: 500;
+    border: 1px solid var(--gris-linea);
+    color: var(--texto-tenue);
+  }
+  .chip.verde { border-color: rgba(27,58,107,0.35); color: var(--azul); background: rgba(27,58,107,0.07); }
+  .chip.rojo { border-color: rgba(255,77,77,0.4); color: var(--rojo); background: rgba(255,77,77,0.08); }
+  .chip.amarillo { border-color: rgba(255,214,0,0.4); color: var(--amarillo); background: rgba(255,214,0,0.08); }
+
+  /* ── MÓDULOS GRID ── */
+  .modulos-intro {
+    padding: 4rem 3rem 1rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .modulos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    padding: 0 3rem 6rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  /* ── MÓDULO CARD ── */
+  .modulo-card {
+    background: var(--gris-medio);
+    border: 1px solid var(--gris-linea);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  .modulo-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--azul);
+    box-shadow: 0 12px 40px rgba(27,58,107,0.10);
+  }
+  .modulo-header {
+    padding: 1.8rem 1.8rem 1rem;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .modulo-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .modulo-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem; font-weight: 700; color: var(--texto-tenue);
+    letter-spacing: 1px;
+  }
+  .modulo-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+    line-height: 1.3; margin-top: 0.8rem;
+    padding: 0 1.8rem;
+  }
+  .modulo-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s ease, padding 0.3s;
+  }
+  .modulo-card.open .modulo-body {
+    max-height: 4000px;
+  }
+  .modulo-body-inner { padding: 1rem 1.8rem 1.8rem; }
+
+  .tip-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; margin-top: 0.5rem; }
+  .tip-item {
+    display: flex; gap: 0.9rem; align-items: flex-start;
+    padding: 1rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--gris-linea);
+    border-radius: 10px;
+  }
+  .tip-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem; font-weight: 800;
+    color: var(--verde);
+    background: rgba(184,150,62,0.12);
+    border: 1px solid rgba(184,150,62,0.25);
+    border-radius: 6px;
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .tip-text { font-size: 0.88rem; line-height: 1.6; color: var(--texto); }
+  .tip-text strong { color: var(--azul); font-weight: 500; }
+  .tip-why {
+    font-size: 0.78rem; color: var(--texto-tenue);
+    margin-top: 0.3rem; font-style: italic;
+  }
+
+  .modulo-toggle {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(184,150,62,0.12);
+    border: 1px solid rgba(184,150,62,0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--verde); font-size: 1.2rem;
+    flex-shrink: 0; transition: transform 0.3s, background 0.3s;
+    margin-top: 0.5rem;
+  }
+  .modulo-card.open .modulo-toggle { transform: rotate(45deg); background: rgba(184,150,62,0.22); }
+
+  .modulo-footer {
+    padding: 0.8rem 1.8rem 1.5rem;
+    border-top: 1px solid var(--gris-linea);
+    margin-top: 0.5rem;
+    font-size: 0.75rem; color: var(--texto-tenue);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+
+  /* ── HOJA DE RUTA ── */
+  .ruta-section {
+    background: var(--gris-oscuro);
+    border-top: 1px solid var(--gris-linea);
+    border-bottom: 1px solid var(--gris-linea);
+    padding: 6rem 3rem;
+  }
+  .ruta-inner { max-width: 1100px; margin: 0 auto; }
+  .ruta-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1px; margin-top: 3rem;
+    border: 1px solid var(--gris-linea); border-radius: 16px; overflow: hidden;
+  }
+  .ruta-item {
+    padding: 1.8rem;
+    background: var(--gris-medio);
+    transition: background 0.2s;
+  }
+  .ruta-item:hover { background: rgba(27,58,107,0.06); }
+  .ruta-step {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800; color: var(--azul);
+    opacity: 0.4;
+  }
+  .ruta-titulo {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700; margin-top: 0.8rem;
+  }
+  .ruta-desc { font-size: 0.82rem; color: var(--texto-tenue); margin-top: 0.4rem; }
+
+  /* ── GLOSARIO ── */
+  .glosario-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem; margin-top: 2.5rem;
+  }
+  .glosario-item {
+    padding: 1.3rem 1.5rem;
+    background: var(--gris-medio);
+    border: 1px solid var(--gris-linea);
+    border-radius: 12px;
+    transition: border-color 0.2s;
+  }
+  .glosario-item:hover { border-color: rgba(27,58,107,0.35); }
+  .glosario-term {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem; font-weight: 700; color: var(--azul);
+  }
+  .glosario-def { font-size: 0.83rem; color: var(--texto-tenue); margin-top: 0.4rem; line-height: 1.5; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem;
+    border-top: 1px solid var(--gris-linea);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  footer .logo { font-size: 1.1rem; }
+  footer p { font-size: 0.78rem; color: var(--texto-tenue); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── UTILITY ── */
+  .mt-2 { margin-top: 2rem; }
+  .text-verde { color: var(--verde); }
+  .highlight-box {
+    background: rgba(184,150,62,0.07);
+    border: 1px solid rgba(184,150,62,0.2);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.84rem; color: var(--verde);
+    display: flex; gap: 0.5rem; align-items: flex-start;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.2rem; }
+    nav ul { display: none; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .section, .modulos-intro { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .modulos-grid { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .hero-stats { gap: 1.5rem; }
+    footer { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">Billete<span>MX</span></div>
+  <ul>
+    <li><a href="#modulos">Módulos</a></li>
+    <li><a href="#ruta">Hoja de Ruta</a></li>
+    <li><a href="#glosario">Glosario</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">📊 Taller de Finanzas Personales · 2025</div>
+  <h1>Tu dinero,<br><em>tus reglas.</em></h1>
+  <p class="hero-sub">
+    Somos BilleteMX — tu equipo asesor de finanzas personales. 
+    Aquí encontrarás las 11 áreas clave que todo universitario necesita dominar 
+    para construir una vida financiera sólida desde hoy.
+  </p>
+  <div class="hero-cta">
+    <a href="#modulos" class="btn btn-primary">Ver los 11 módulos →</a>
+    <a href="#ruta" class="btn btn-outline">Hoja de ruta</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">11</div><div class="stat-label">Áreas de finanzas</div></div>
+    <div class="stat-item"><div class="stat-num">55</div><div class="stat-label">Tips aplicables hoy</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Para universitarios</div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker-inner"></div>
+</div>
+
+<!-- INTRO / PERFIL CLIENTE -->
+<section class="section" id="intro">
+  <div class="section-label">Nuestro cliente</div>
+  <h2>¿A quién le estamos<br>asesorando?</h2>
+  <p class="mt-2" style="color:var(--texto-tenue); max-width:600px;">
+    Para que nuestras recomendaciones tengan contexto real, definimos el perfil de nuestro cliente tipo. 
+    Cada consejo de esta guía está pensado directamente para alguien como él.
+  </p>
+
+  <div class="cliente-card">
+    <div class="cliente-avatar">🧑‍🎓</div>
+    <div>
+      <div class="cliente-nombre">Rodrigo Mendoza, 21 años — Ciudad de México</div>
+      <div style="font-size:0.85rem; color:var(--texto-tenue); margin-top:0.4rem;">
+        Estudiante de 6.° semestre de Administración. Trabaja medio tiempo ganando $6,500/mes. 
+        Vive con sus papás, no paga renta. No tiene deudas formales pero sí una tarjeta de crédito 
+        con límite de $8,000 que suele llegar al 70% de uso. No tiene AFORE activo ni fondo de emergencia.
+      </div>
+      <div class="cliente-chips">
+        <span class="chip verde">✓ Tiene ingreso propio</span>
+        <span class="chip verde">✓ Sin renta ni dependientes</span>
+        <span class="chip rojo">✗ Sin fondo de emergencia</span>
+        <span class="chip rojo">✗ Sin plan de retiro</span>
+        <span class="chip amarillo">⚡ Gran potencial de ahorro</span>
+        <span class="chip amarillo">⚡ Horizonte de inversión largo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MÓDULOS -->
+<section class="modulos-intro" id="modulos">
+  <div class="section-label">El núcleo del proyecto</div>
+  <h2>Los 11 módulos de<br>finanzas personales</h2>
+  <p style="color:var(--texto-tenue); max-width:600px; margin-top:1rem; font-size:0.95rem;">
+    Haz clic en cada módulo para desplegar las 5 recomendaciones clave. 
+    Cada una incluye el consejo, el porqué y cómo aplica para Rodrigo.
+  </p>
+</section>
+
+<div class="modulos-grid" id="modulos-grid"></div>
+
+<!-- HOJA DE RUTA -->
+<section class="ruta-section" id="ruta">
+  <div class="ruta-inner">
+    <div class="section-label">Plan de acción</div>
+    <h2>Hoja de ruta: ¿Por dónde empezar?</h2>
+    <p style="color:var(--texto-tenue); max-width:580px; margin-top:1rem; font-size:0.9rem;">
+      Si Rodrigo quisiera ordenar su vida financiera desde cero, esta es la secuencia lógica recomendada. 
+      Las áreas no son independientes: cada paso construye sobre el anterior.
+    </p>
+    <div class="ruta-grid">
+      <div class="ruta-item"><div class="ruta-step">01</div><div class="ruta-titulo">Analiza tus finanzas</div><div class="ruta-desc">Antes de cambiar algo, necesitas saber en dónde estás. Calcula tu patrimonio neto hoy.</div></div>
+      <div class="ruta-item"><div class="ruta-step">02</div><div class="ruta-titulo">Presupuesta</div><div class="ruta-desc">Diseña un presupuesto que refleje tus ingresos reales. Sin presupuesto no hay plan.</div></div>
+      <div class="ruta-item"><div class="ruta-step">03</div><div class="ruta-titulo">Ahorra primero</div><div class="ruta-desc">Automatiza el ahorro antes de gastar. Construye tu fondo de emergencia (3 meses de gastos).</div></div>
+      <div class="ruta-item"><div class="ruta-step">04</div><div class="ruta-titulo">Liquida deudas</div><div class="ruta-desc">Ataca las deudas de alto costo (tarjetas). El CAT promedio en México supera el 60% anual.</div></div>
+      <div class="ruta-item"><div class="ruta-step">05</div><div class="ruta-titulo">Protégete</div><div class="ruta-desc">Activa tu AFORE y considera un seguro de gastos médicos mayores básico.</div></div>
+      <div class="ruta-item"><div class="ruta-step">06</div><div class="ruta-titulo">Invierte y diversifica</div><div class="ruta-desc">Con el fondo listo y deudas bajo control, empieza a invertir con horizonte de largo plazo.</div></div>
+      <div class="ruta-item"><div class="ruta-step">07</div><div class="ruta-titulo">Incrementa ingresos</div><div class="ruta-desc">Desarrolla nuevas fuentes de ingreso: freelance, inversiones pasivas, capacitación profesional.</div></div>
+      <div class="ruta-item"><div class="ruta-step">08</div><div class="ruta-titulo">Crece tu patrimonio</div><div class="ruta-desc">Activos que generen flujo y apreciación. Bienes raíces, fondos indexados, negocios.</div></div>
+      <div class="ruta-item"><div class="ruta-step">09</div><div class="ruta-titulo">Planea tu legado</div><div class="ruta-desc">Designa beneficiarios en todas tus cuentas y AFORE. Un testamento no es solo para mayores.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSARIO -->
+<section class="section" id="glosario">
+  <div class="section-label">Vocabulario clave</div>
+  <h2>Glosario financiero<br>esencial</h2>
+  <div class="glosario-grid">
+    <div class="glosario-item"><div class="glosario-term">CAT (Costo Anual Total)</div><div class="glosario-def">Indicador que expresa el costo real de un crédito o tarjeta, incluyendo tasa de interés, comisiones y seguros. Fundamental para comparar opciones.</div></div>
+    <div class="glosario-item"><div class="glosario-term">Fondo de emergencia</div><div class="glosario-def">Reserva equivalente a 3–6 meses de tus gastos básicos, en un instrumento líquido (fácil de retirar). Tu red de seguridad financiera.</div></div>
+    <div class="glosario-item"><div class="glosario-term">AFORE</div><div class="glosario-def">Administradora de Fondos para el Retiro. Gestiona tu ahorro para la jubilación. En México, es obligatoria para trabajadores formales del IMSS.</div></div>
+    <div class="glosario-item"><div class="glosario-term">Patrimonio neto</div><div class="glosario-def">Lo que tienes (activos) menos lo que debes (pasivos). El indicador más honesto de tu salud financiera real.</div></div>
+    <div class="glosario-item"><div class="glosario-term">Diversificación</div><div class="glosario-def">Distribuir el capital entre distintos tipos de activos para reducir el riesgo. "No pongas todos los huevos en una canasta."</div></div>
+    <div class="glosario-item"><div class="glosario-term">Interés compuesto</div><div class="glosario-def">Interés que se genera sobre el capital inicial más los intereses acumulados. Einstein lo llamó "la octava maravilla del mundo".</div></div>
+    <div class="glosario-item"><div class="glosario-term">Regla del 72</div><div class="glosario-def">Divide 72 entre la tasa de rendimiento anual para saber en cuántos años se duplica tu dinero. Ejemplo: al 8%, se duplica en 9 años.</div></div>
+    <div class="glosario-item"><div class="glosario-term">Testamento</div><div class="glosario-def">Documento legal que define cómo se distribuirán tus bienes al morir. En México, el más común es el testamento público abierto ante notario.</div></div>
+    <div class="glosario-item"><div class="glosario-term">Ingreso pasivo</div><div class="glosario-def">Dinero que entra sin que trabajes activamente por él: rendimientos de inversiones, rentas, regalías, dividendos.</div></div>
+    <div class="glosario-item"><div class="glosario-term">Gastos hormiga</div><div class="glosario-def">Pequeños gastos recurrentes que parecen insignificantes pero suman mucho al mes: cafés, snacks, subscripciones olvidadas.</div></div>
+    <div class="glosario-item"><div class="glosario-term">CETES</div><div class="glosario-def">Certificados de la Tesorería de la Federación. Instrumento de deuda gubernamental mexicano, considerado de bajo riesgo. Accesible desde $100 MXN vía cetesdirecto.com.</div></div>
+    <div class="glosario-item"><div class="glosario-term">Suma asegurada</div><div class="glosario-def">Monto máximo que una aseguradora pagará en caso de siniestro. Debe ser suficiente para cubrir el riesgo real que se asegura.</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Billete<span>MX</span></div>
+  <p>Proyecto Final · Taller de Finanzas Personales 2025 · Equipo BilleteMX</p>
+  <p style="font-size:0.72rem;">Las recomendaciones son de carácter educativo y no constituyen asesoría financiera personalizada.</p>
+</footer>
+
+<!-- ── JAVASCRIPT ── -->
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const modulos = [
+  {
+    num:"01", titulo:"Presupuestos y Gastos",
+    icon:"💰", color:"rgba(0,196,140,0.15)",
+    tag:"La base de todo",
+    tips:[
+      { titulo:"Aplica la regla 50/30/20",
+        texto:"Destina <strong>50% de tus ingresos</strong> a necesidades (renta, comida, transporte), <strong>30% a deseos</strong> (salidas, ropa, entretenimiento) y <strong>20% a ahorro e inversión</strong>. Es el punto de partida más simple y efectivo.",
+        why:"Rodrigo gana $6,500/mes. Esto significa $3,250 para necesidades, $1,950 para gastos personales y $1,300 mínimo al ahorro." },
+      { titulo:"Registra TODOS tus gastos durante 30 días",
+        texto:"Antes de presupuestar, necesitas saber en qué gastas realmente. Usa una app (Fintonic, Spendee o simplemente Notas del celular) durante un mes completo. Los resultados suelen ser reveladores.",
+        why:"La mayoría de las personas subestima sus gastos en un 30-40% cuando los calcula de memoria." },
+      { titulo:"Identifica y elimina los 'gastos hormiga'",
+        texto:"Son los gastos pequeños y recurrentes que no parecen importantes: el café de camino a la escuela, las subscripciones olvidadas, las propinas de delivery. Suma todos los que tienes durante un mes.",
+        why:"$50 diarios en café × 30 días = $1,500/mes = $18,000 al año. Ese dinero podría invertirse." },
+      { titulo:"Presupuesta antes de que llegue el dinero",
+        texto:"El presupuesto debe hacerse <strong>antes</strong> de recibir el ingreso, no después de gastarlo. El primer día de quincena ya debes saber a dónde va cada peso. Esto se llama 'presupuesto de base cero'.",
+        why:"Si esperas a ver 'qué sobra', generalmente no sobra nada." },
+      { titulo:"Revisa y ajusta tu presupuesto cada mes",
+        texto:"Un presupuesto no es un documento fijo. Cada mes tiene gastos distintos (inicio de semestre, cumpleaños, etc.). Revísalo en los primeros días del mes y ajusta las categorías según lo que se viene.",
+        why:"La flexibilidad controlada es lo que hace que un presupuesto sea sostenible a largo plazo." }
+    ]
+  },
+  {
+    num:"02", titulo:"Ahorro",
+    icon:"🏦", color:"rgba(77,166,255,0.12)",
+    tag:"El hábito más importante",
+    tips:[
+      { titulo:"Págale primero a ti mismo (ahorro automático)",
+        texto:"En cuanto te llegue el ingreso, transfiere automáticamente una parte al ahorro <strong>antes</strong> de pagar cualquier otra cosa. Lo que no ves, no lo gastas. Configura una transferencia automática en tu banco.",
+        why:"Si esperas ahorrar 'lo que sobre', nunca sobra nada. El ahorro automático elimina la tentación." },
+      { titulo:"Construye tu fondo de emergencia primero",
+        texto:"Antes de pensar en invertir, necesitas un fondo equivalente a <strong>3 a 6 meses de gastos básicos</strong> guardado en una cuenta líquida y de bajo riesgo (CETES a 28 días, cuenta de ahorro con rendimiento).",
+        why:"Sin fondo de emergencia, cualquier imprevisto (enfermedad, reparación, pérdida de empleo) te obliga a endeudarte." },
+      { titulo:"Distingue entre ahorrar e invertir",
+        texto:"El <strong>ahorro</strong> es dinero guardado para emergencias o metas de corto plazo (seguro, predecible). La <strong>inversión</strong> es dinero que se pone a trabajar para crecer a largo plazo (con riesgo calculado). Son herramientas diferentes para objetivos distintos.",
+        why:"Confundirlos es un error común: guardar todo en una cuenta sin rendimiento es perder valor ante la inflación." },
+      { titulo:"Define metas de ahorro concretas y con fecha",
+        texto:"'Quiero ahorrar más' no funciona. <strong>'Quiero ahorrar $12,000 para enero del 2026 para mis gastos de titulación'</strong> sí funciona. Las metas con fecha y monto específico tienen probabilidad de logro 3 veces mayor.",
+        why:"La ambigüedad es enemiga del ahorro. La especificidad crea compromiso." },
+      { titulo:"Usa el reto de las 52 semanas (adaptado)",
+        texto:"Empieza ahorrando $50 la semana 1, $100 la semana 2, y así sucesivamente. O elige un monto fijo semanal accesible. Al final del año habrás acumulado un capital significativo de forma gradual y sin estrés.",
+        why:"La constancia y los pequeños montos acumulados superan a los grandes ahorros esporádicos." }
+    ]
+  },
+  {
+    num:"03", titulo:"Análisis de Mis Finanzas",
+    icon:"📈", color:"rgba(255,214,0,0.10)",
+    tag:"Conoce tu punto de partida",
+    tips:[
+      { titulo:"Calcula tu patrimonio neto hoy",
+        texto:"Haz una lista de todos tus <strong>activos</strong> (lo que tienes: efectivo, cuentas, bienes) y todas tus <strong>deudas o pasivos</strong> (lo que debes: tarjetas, préstamos). La diferencia es tu patrimonio neto. Repítelo cada 3 meses.",
+        why:"Es el indicador más honesto de tu salud financiera. Si el número crece con el tiempo, vas bien." },
+      { titulo:"Calcula tu razón de endeudamiento",
+        texto:"Suma todos tus pagos mensuales de deuda y divídelos entre tu ingreso mensual. Si el resultado es mayor a <strong>0.30 (30%)</strong>, tu nivel de endeudamiento es alto y debes actuar pronto.",
+        why:"Rodrigo: si paga $1,000/mes en tarjeta de $6,500 de ingreso = 15%. Manejable, pero debe mantenerse así." },
+      { titulo:"Revisa tu historial crediticio (Buró de Crédito)",
+        texto:"En México puedes solicitar <strong>un reporte gratuito al año</strong> en burodecredito.com.mx. Revisa que no haya registros erróneos y entiende tu Score. Un buen historial crediticio te abrirá puertas a mejores tasas en el futuro.",
+        why:"El 20% de los reportes crediticios tienen errores. Detectarlos a tiempo puede ahorrarte miles de pesos." },
+      { titulo:"Identifica tu 'punto de equilibrio' mensual",
+        texto:"¿Cuánto necesitas ganar al mes para cubrir tus gastos fijos, sin ahorrar nada? Eso es tu punto de equilibrio. Tu meta real debe ser ganar al menos el doble de eso: la diferencia es tu capacidad de ahorro e inversión.",
+        why:"Conocer este número te da claridad sobre cuándo un trabajo o ingreso es suficiente o insuficiente." },
+      { titulo:"Haz una revisión financiera trimestral",
+        texto:"Cada 3 meses, reserva una hora para revisar: ¿avancé en mis metas de ahorro? ¿Mis gastos aumentaron? ¿Mi patrimonio neto creció? Esta revisión te mantiene consciente y ajusta el rumbo antes de que los errores se acumulen.",
+        why:"Las personas que hacen revisiones periódicas tienen 2.5 veces más probabilidad de alcanzar sus metas financieras." }
+    ]
+  },
+  {
+    num:"04", titulo:"Inversiones",
+    icon:"📊", color:"rgba(0,196,140,0.12)",
+    tag:"Pon tu dinero a trabajar",
+    tips:[
+      { titulo:"Empieza en México con instrumentos accesibles",
+        texto:"No necesitas mucho dinero para invertir. En México tienes opciones desde $100 MXN: <strong>CETES Directo</strong> (del gobierno, muy seguro), <strong>GBM+</strong>, <strong>Fintual</strong> o <strong>Nu Invest</strong>. Lo importante es empezar.",
+        why:"El costo de no invertir es real: la inflación en México ha superado el 5% anual en los últimos años. Tu dinero pierde valor si solo lo guardas." },
+      { titulo:"Entiende la relación riesgo-rendimiento",
+        texto:"A mayor rendimiento potencial, mayor riesgo. No existe inversión que garantice alto rendimiento con cero riesgo: eso es una estafa. <strong>CETES</strong> = bajo riesgo, bajo rendimiento. <strong>Acciones</strong> = alto riesgo, alto rendimiento potencial.",
+        why:"La educación financiera te protege de los fraudes. En México, las pirámides financieras siguen siendo un problema recurrente." },
+      { titulo:"Invierte con horizonte de tiempo definido",
+        texto:"El tiempo que puedes dejar invertido el dinero determina qué instrumentos elegir. Corto plazo (menos de 1 año): CETES, fondos de liquidez. Mediano plazo (1-5 años): fondos diversificados. Largo plazo (+5 años): acciones, fondos indexados.",
+        why:"Rodrigo tiene más de 40 años por delante. Eso es una ventaja enorme: el tiempo potencia el interés compuesto." },
+      { titulo:"Aprovecha el interés compuesto desde hoy",
+        texto:"El interés compuesto significa que tus ganancias generan más ganancias. $1,000 al mes durante 40 años al 8% anual = <strong>más de $3.5 millones</strong>. Los mismos $1,000 invertidos solo durante 20 años = $589,000. La diferencia: empezar hoy.",
+        why:"Einstein lo llamó 'la octava maravilla del mundo'. Cada año que esperas para invertir cuesta decenas de miles de pesos en rendimientos futuros." },
+      { titulo:"Nunca inviertas dinero que puedas necesitar pronto",
+        texto:"Las inversiones, especialmente en acciones o fondos, pueden bajar de valor en el corto plazo. Si inviertes el fondo de emergencia o dinero que vas a necesitar en 3 meses, podrías verte obligado a retirar en pérdida.",
+        why:"El principio de liquidez: ten siempre dinero accesible para emergencias antes de invertir el resto." }
+    ]
+  },
+  {
+    num:"05", titulo:"Diversificación",
+    icon:"🔀", color:"rgba(255,77,77,0.10)",
+    tag:"No todo en una canasta",
+    tips:[
+      { titulo:"Diversifica por tipo de activo",
+        texto:"Un portafolio saludable combina distintos tipos de activos: <strong>renta fija</strong> (CETES, bonos), <strong>renta variable</strong> (acciones, fondos), <strong>divisas</strong> (dólares) y eventualmente <strong>bienes raíces</strong> o <strong>metales</strong>. Cada uno reacciona diferente a los ciclos económicos.",
+        why:"Cuando un activo baja, otro puede subir o mantenerse estable. La diversificación reduce la volatilidad total de tu portafolio." },
+      { titulo:"Diversifica por región geográfica",
+        texto:"No inviertas todo en México. Considera fondos que incluyan activos internacionales (EUA, Europa, mercados emergentes). Los fondos indexados globales como el S&P 500 son accesibles desde plataformas mexicanas.",
+        why:"Si la economía mexicana atraviesa una crisis, tus activos en otros países pueden proteger tu patrimonio." },
+      { titulo:"Diversifica por plazo de inversión",
+        texto:"Combina instrumentos de corto, mediano y largo plazo. Así siempre tendrás liquidez disponible sin sacrificar los rendimientos de largo plazo de tus inversiones más agresivas.",
+        why:"La diversificación temporal te da flexibilidad ante imprevistos sin romper tu estrategia de largo plazo." },
+      { titulo:"Evita la concentración en un solo sector o empresa",
+        texto:"Invertir todo tu dinero en acciones de una sola empresa (aunque sea una que admiras) es un error. Si esa empresa quiebra o cae, pierdes todo. Los fondos indexados automáticamente te dan exposición a cientos de empresas.",
+        why:"Enron, Blockbuster, Silicon Valley Bank: empresas que parecían sólidas y colapsaron. La concentración amplifica el riesgo." },
+      { titulo:"La diversificación también aplica a los ingresos",
+        texto:"No dependas de una sola fuente de ingresos. Desarrolla ingresos adicionales: freelance, pequeño negocio, inversiones que generen rendimientos. Mientras más fuentes de ingreso tengas, más resiliente es tu economía personal.",
+        why:"Una persona con tres fuentes de ingreso tardará el triple en quedarse sin ingresos ante una crisis laboral." }
+    ]
+  },
+  {
+    num:"06", titulo:"Manejo de Deudas y Tarjetas",
+    icon:"💳", color:"rgba(255,77,77,0.12)",
+    tag:"El arma de doble filo",
+    tips:[
+      { titulo:"Conoce el CAT de cada deuda que tienes",
+        texto:"El <strong>Costo Anual Total (CAT)</strong> es el indicador real del costo de un crédito. En México, las tarjetas de crédito tienen CAT que van del 30% al más del 100% anual. Antes de adquirir cualquier deuda, exige que te muestren el CAT.",
+        why:"Rodrigo: si su tarjeta tiene CAT del 60% y mantiene $5,600 de saldo (70% de $8,000), está pagando en intereses ~$280/mes, $3,360 al año." },
+      { titulo:"Usa el método avalancha para liquidar deudas",
+        texto:"Ordena tus deudas de mayor a menor tasa de interés. Paga el mínimo en todas excepto en la de mayor interés, a la que le metes todo el dinero extra disponible. Cuando la liquidas, atacas la siguiente.",
+        why:"El método avalancha es matemáticamente el más eficiente: pagas menos intereses totales. El método bola de nieve (de menor a mayor monto) es mejor si necesitas motivación psicológica." },
+      { titulo:"Nunca pagues solo el mínimo en tarjetas",
+        texto:"El pago mínimo está diseñado para mantenerte endeudado el mayor tiempo posible. Si tienes $10,000 en una tarjeta al 60% CAT y pagas solo el mínimo mensual, podrías tardar <strong>más de 10 años</strong> en liquidarla y pagar el triple en intereses.",
+        why:"Las instituciones financieras ganan con los intereses. Tu interés es el opuesto: liquidar cuanto antes." },
+      { titulo:"Usa la tarjeta de crédito a tu favor, no en tu contra",
+        texto:"La tarjeta de crédito bien usada es una herramienta: da meses sin intereses, acumula puntos y protege compras. La regla de oro: <strong>no gastes en tarjeta lo que no tienes en efectivo</strong>, y liquida el saldo total cada mes.",
+        why:"Pagar el total al corte cada mes significa usar el dinero del banco gratis durante el período de gracia (20-50 días)." },
+      { titulo:"Evita las deudas de consumo; acepta las de inversión",
+        texto:"Hay deuda 'buena' (crédito hipotecario, préstamo para educación, inversión en negocio) y deuda 'mala' (deuda para gastos de consumo: ropa, restaurantes, viajes). La primera genera valor; la segunda solo costo.",
+        why:"Endeudarse para comprar algo que pierde valor (ropa, electrónicos) es uno de los mayores frenos para construir patrimonio." }
+    ]
+  },
+  {
+    num:"07", titulo:"AFORE y Retiro",
+    icon:"🏛️", color:"rgba(77,166,255,0.12)",
+    tag:"Tu yo del futuro te lo agradecerá",
+    tips:[
+      { titulo:"Localiza y activa tu AFORE ahora mismo",
+        texto:"Si has trabajado formalmente (con IMSS), ya tienes una AFORE asignada. Entra a <strong>e-sar.com.mx</strong> con tu CURP para localizarla, conocer tu saldo acumulado y asegurarte de que esté activa y bien asignada.",
+        why:"Muchas personas tienen AFORE y no lo saben. Ese dinero existe y crece, pero solo si la administras activamente." },
+      { titulo:"Haz aportaciones voluntarias, aunque sean pequeñas",
+        texto:"Además de las aportaciones obligatorias (tú 1.125%, empleador 5.15%, gobierno 0.225%), puedes hacer <strong>aportaciones voluntarias</strong> que generan rendimientos y tienen beneficio fiscal en la declaración anual.",
+        why:"$500 al mes adicionales durante 40 años al 7% anual = más de $1.2 millones adicionales al retiro." },
+      { titulo:"Elige la AFORE con mejor rendimiento y comisión",
+        texto:"No todas las AFORE son iguales. Compara en <strong>CONSAR.gob.mx</strong> los rendimientos netos (ya descontando comisión) de cada administradora. Tienes derecho a cambiarte de AFORE una vez al año.",
+        why:"Una diferencia de apenas 0.5% anual en comisión puede significar decenas de miles de pesos menos al momento de retirarte." },
+      { titulo:"Entiende el nuevo sistema de pensiones (2021)",
+        texto:"Desde 2021, la reforma de pensiones aumentó las aportaciones patronales al 15% (gradualmente hasta 2030) y redujo las semanas cotizadas mínimas para pensionarse. Conocer las reglas vigentes te permite planear mejor.",
+        why:"El sistema público de pensiones solo te garantizará entre el 30-40% de tu último salario. El resto debes construirlo tú." },
+      { titulo:"Complementa con ahorro para el retiro fuera de la AFORE",
+        texto:"Considera abrir un <strong>Plan Personal de Retiro (PPR)</strong>: son cuentas de inversión con beneficios fiscales específicos para el retiro. También puedes abrir una cuenta de inversión independiente con horizonte de largo plazo.",
+        why:"La AFORE sola no es suficiente para un retiro digno. Diversificar tus fuentes de ingreso para el retiro es fundamental." }
+    ]
+  },
+  {
+    num:"08", titulo:"Seguros",
+    icon:"🛡️", color:"rgba(255,214,0,0.10)",
+    tag:"Protege lo que has construido",
+    tips:[
+      { titulo:"Entiende la diferencia: seguro ≠ inversión",
+        texto:"Un seguro es una herramienta de <strong>protección ante riesgos</strong>, no de ahorro ni inversión. Los seguros de vida con componente de ahorro (como los de agente) suelen tener rendimientos bajos y comisiones altas. Separa ambas funciones.",
+        why:"Contrata el seguro más eficiente para el riesgo que quieres cubrir y usa otros instrumentos para el ahorro." },
+      { titulo:"El seguro de Gastos Médicos Mayores (GMM) es prioritario",
+        texto:"Una hospitalización en México puede costar entre $50,000 y $500,000 pesos o más. El seguro de GMM cubre estas eventualidades. Para universitarios, existen planes básicos accesibles desde $3,000-$5,000 al año.",
+        why:"Una sola emergencia médica sin seguro puede destruir años de ahorro. Es el seguro más importante para alguien joven y sano." },
+      { titulo:"Compara siempre la suma asegurada vs. la prima",
+        texto:"La <strong>prima</strong> es lo que pagas. La <strong>suma asegurada</strong> es el máximo que te paga la aseguradora. Analiza si lo que pagas justifica la cobertura real. Lee el contrato, especialmente las exclusiones.",
+        why:"Un seguro con suma asegurada baja o con muchas exclusiones puede darte falsa seguridad sin protección real." },
+      { titulo:"Evalúa qué riesgos necesitas asegurar según tu etapa de vida",
+        texto:"A los 21 años, tus prioridades aseguradoras son: salud (GMM), auto si tienes vehículo, y eventualmente vida si tienes dependientes. No necesitas todos los seguros del mercado, sino los que protegen tus riesgos reales actuales.",
+        why:"Sobre-asegurarse es un gasto innecesario. El seguro correcto cubre los riesgos adecuados para tu etapa de vida." },
+      { titulo:"Designa beneficiarios en tus seguros (y actualízalos)",
+        texto:"Todo seguro de vida requiere beneficiarios designados. Asegúrate de que tus beneficiarios estén actualizados y que tus familiares sepan que el seguro existe y cómo cobrarlo en caso necesario.",
+        why:"Sin beneficiario designado, el cobro del seguro puede complicarse legalmente y tardar meses o años en resolverse." }
+    ]
+  },
+  {
+    num:"09", titulo:"Ganar Dinero (Ingresos)",
+    icon:"💡", color:"rgba(0,196,140,0.12)",
+    tag:"Tu capital más valioso eres tú",
+    tips:[
+      { titulo:"Invierte en tu capital humano primero",
+        texto:"Tu principal activo a los 21 años eres <strong>tú mismo</strong>: tus habilidades, conocimientos y red de contactos. Invertir en cursos, certificaciones, idiomas o habilidades digitales tiene el retorno de inversión más alto que encontrarás.",
+        why:"Un ingreso 20% mayor durante 40 años de carrera profesional equivale a millones de pesos adicionales acumulados." },
+      { titulo:"Desarrolla al menos una fuente de ingreso adicional",
+        texto:"Un empleo es una sola fuente. Desarrolla ingresos complementarios: freelance en tu área (diseño, programación, redacción), asesorías, ventas, o un pequeño negocio. Empieza con algo relacionado con lo que ya sabes.",
+        why:"Si pierdes tu trabajo principal, ¿cuánto tiempo sobrevives? Una segunda fuente de ingreso multiplica tu seguridad financiera." },
+      { titulo:"Distingue entre ingresos activos y pasivos",
+        texto:"<strong>Ingreso activo:</strong> requiere tu tiempo y presencia (trabajo, freelance). <strong>Ingreso pasivo:</strong> genera dinero sin trabajo directo continuo (rendimientos de inversiones, renta de un bien, regalías). La riqueza se construye aumentando los ingresos pasivos.",
+        why:"El objetivo financiero a largo plazo es que tus ingresos pasivos cubran tus gastos básicos. Eso se llama libertad financiera." },
+      { titulo:"Negocia tu salario y valora tu tiempo correctamente",
+        texto:"La mayoría de los universitarios no negocia su primer salario, lo que genera una brecha que puede persistir años. Investiga el salario de mercado para tu perfil (OCC, LinkedIn Salary), y no aceptes menos del 80-90% de ese rango.",
+        why:"Aceptar $3,000 menos al mes desde el inicio = $36,000/año = $360,000 en 10 años (sin contar los incrementos encadenados)." },
+      { titulo:"Crea una estrategia de ingreso para los próximos 3 años",
+        texto:"Proyecta: ¿cuánto quieres ganar al egresarte? ¿Qué habilidades necesitas para llegar ahí? ¿Qué experiencia te falta? Define un plan concreto: certificaciones a obtener, trabajos a aplicar, red a construir.",
+        why:"Las personas con un plan de carrera específico tienen ingresos 40% mayores que quienes 'ven qué pasa'." }
+    ]
+  },
+  {
+    num:"10", titulo:"Crecimiento del Patrimonio",
+    icon:"🏗️", color:"rgba(77,166,255,0.12)",
+    tag:"De cero a algo sólido",
+    tips:[
+      { titulo:"Usa la Regla del 72 para planear tu crecimiento",
+        texto:"Divide 72 entre la tasa de rendimiento anual de tu inversión y obtendrás en cuántos años se duplica tu dinero. Al 8%: 9 años. Al 12%: 6 años. Úsala para evaluar si una inversión realmente vale la pena.",
+        why:"Es una herramienta mental rápida que te ayuda a comparar oportunidades de inversión sin calculadora." },
+      { titulo:"Distingue entre activos que generan flujo y activos que aprecian",
+        texto:"Algunos activos te dan dinero periódicamente (<strong>flujo</strong>: dividendos, rentas, intereses). Otros crecen de valor con el tiempo (<strong>apreciación</strong>: terrenos, acciones de crecimiento). Lo ideal es combinar ambos en tu portafolio.",
+        why:"Solo acumular activos que aprecian pero no generan flujo puede dejarte rico en papel pero sin liquidez para el día a día." },
+      { titulo:"Considera los bienes raíces con una visión de largo plazo",
+        texto:"Los bienes raíces en México han sido históricamente una buena inversión, especialmente en ciudades con crecimiento poblacional y económico (CDMX, Querétaro, MTY, GDL). La clave: ubicación, precio justo y horizonte de +10 años.",
+        why:"No necesitas comprar un departamento entero. Los fondos de inversión inmobiliaria (FIBRAs) en la BMV permiten invertir en bienes raíces desde pequeños montos." },
+      { titulo:"Reinvierte los rendimientos: no los consumas",
+        texto:"Cuando tus inversiones generan rendimientos, reinviértelos en lugar de gastarlos. Este es el mecanismo del interés compuesto en acción: los rendimientos generan sus propios rendimientos, acelerando el crecimiento exponencialmente.",
+        why:"La diferencia entre reinvertir y consumir rendimientos puede ser 5 a 10 veces el capital final en horizontes de 30+ años." },
+      { titulo:"Mide tu patrimonio neto cada trimestre",
+        texto:"Lleva un registro trimestral de tus activos y pasivos. Si tu patrimonio neto crece de manera consistente, vas en la dirección correcta. Si no crece o decrece, es señal de ajustar la estrategia.",
+        why:"Lo que se mide, se gestiona. Sin seguimiento, es imposible saber si estás construyendo riqueza o solo dando vueltas." }
+    ]
+  },
+  {
+    num:"11", titulo:"Legado y Testamento",
+    icon:"📜", color:"rgba(255,214,0,0.10)",
+    tag:"Planea más allá de ti",
+    tips:[
+      { titulo:"Un testamento no es solo para personas mayores",
+        texto:"Cualquier persona mayor de 18 años con bienes (una cuenta bancaria, un auto, un patrimonio) debería tener un testamento. En México, el <strong>testamento público abierto ante notario</strong> es el más seguro y recomendado.",
+        why:"Sin testamento, la ley decide cómo se distribuyen tus bienes (sucesión intestamentaria), un proceso que puede tardar años y generar conflictos familiares." },
+      { titulo:"Designa beneficiarios en TODAS tus cuentas y seguros",
+        texto:"AFORE, cuentas bancarias, seguros de vida: todos permiten designar beneficiarios. Esta designación <strong>no requiere testamento</strong> y permite que el dinero llegue directamente a quien designes sin proceso legal.",
+        why:"Es lo más simple y rápido que puedes hacer hoy. Toma 10 minutos en la app de tu banco o AFORE." },
+      { titulo:"Entiende los tipos de testamento en México",
+        texto:"<strong>Público abierto</strong> (ante notario, el más recomendado): queda en el Registro Nacional. <strong>Ológrafo</strong> (escrito a mano, firmado, menor seguridad). <strong>Público cerrado</strong> (entregado en sobre sellado al notario). Para la mayoría, el público abierto es la mejor opción.",
+        why:"El testamento ológrafo puede impugnarse más fácilmente. El público abierto tiene mayor fuerza legal y seguridad." },
+      { titulo:"Incluye instrucciones claras sobre activos digitales",
+        texto:"Hoy tenemos activos que no existían hace 20 años: criptomonedas, cuentas de inversión digitales, dominios web, cuentas con saldo. Asegúrate de que alguien de confianza sepa dónde están y cómo acceder a ellos.",
+        why:"Se estiman miles de millones en criptomonedas inaccesibles por falta de instrucciones de acceso a herederos." },
+      { titulo:"Revisa y actualiza tu testamento en momentos clave de vida",
+        texto:"El testamento que hagas a los 21 puede no reflejar tu situación a los 35, 45 o 60 años. Actualízalo cuando haya cambios importantes: matrimonio, hijos, divorcio, adquisición de bienes significativos.",
+        why:"Un testamento desactualizado puede generar conflictos o no reflejar tus deseos reales al momento de tu fallecimiento." }
+    ]
+  }
+];
+
+// ── RENDER MÓDULOS ─────────────────────────────────────────────────────
+const grid = document.getElementById('modulos-grid');
+modulos.forEach((m, idx) => {
+  const card = document.createElement('div');
+  card.className = 'modulo-card';
+  card.innerHTML = `
+    <div class="modulo-header">
+      <div class="modulo-icon" style="background:${m.color}">${m.icon}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+        <div class="modulo-num">MÓDULO ${m.num}</div>
+        <button class="modulo-toggle" onclick="toggleCard(this)">+</button>
+      </div>
+    </div>
+    <div class="modulo-title">${m.titulo}</div>
+    <div class="modulo-body">
+      <div class="modulo-body-inner">
+        <ul class="tip-list">
+          ${m.tips.map((t, i) => `
+            <li class="tip-item">
+              <div class="tip-num">${i+1}</div>
+              <div>
+                <div class="tip-text"><strong>${t.titulo}:</strong> ${t.texto}</div>
+                <div class="tip-why">💡 ¿Por qué? ${t.why}</div>
+              </div>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    </div>
+    <div class="modulo-footer">📌 ${m.tag}</div>
+  `;
+  grid.appendChild(card);
+});
+
+function toggleCard(btn) {
+  const card = btn.closest('.modulo-card');
+  card.classList.toggle('open');
+}
+
+// ── TICKER ─────────────────────────────────────────────────────────────
+const tickerItems = [
+  "Ahorro", "Inversiones", "AFORE y Retiro", "Seguros",
+  "Crecimiento Patrimonial", "Deudas y Tarjetas", "Legado y Testamento",
+  "Diversificación", "Ganar Dinero", "Análisis Financiero", "Presupuestos"
+];
+const inner = document.getElementById('ticker-inner');
+const repeated = [...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems];
+repeated.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'ticker-item';
+  div.innerHTML = `<span class="dot"></span>${item}`;
+  inner.appendChild(div);
+});
+</script>
+</body>
+</html>
